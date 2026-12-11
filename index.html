@@ -1,213 +1,328 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<!doctype html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>الطابور الذكي</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#12263a">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Queue Management System</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#6D4AFF">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--ink:#12263a;--bg:#e9f0ee;--card:#fff;--teal:#0e7c86;--amber:#f2b705;--red:#b3261e;--mute:#5d6d7a}
+:root{--p:#6D4AFF;--a:#A78BFA;--bg:#F6F3FC;--card:#fff;--tx:#1f1a33;--mu:#6b6585;--bd:#e3dcf5;--ok:#168a52;--er:#d13b4e;--or:#F28C28;--t1:#ede8ff;--t2:#e3f7ec;--t3:#fff1d6;--t4:#e8eefc;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151226;--card:#1f1b36;--tx:#efeaff;--mu:#a9a1c9;--bd:#352f58;--ok:#4cd08e;--er:#ff7b8c;--t1:#2a2450;--t2:#173a2b;--t3:#3d3115;--t4:#1d2a4d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151226;--card:#1f1b36;--tx:#efeaff;--mu:#a9a1c9;--bd:#352f58;--ok:#4cd08e;--er:#ff7b8c;--t1:#2a2450;--t2:#173a2b;--t3:#3d3115;--t4:#1d2a4d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
-header{background:var(--ink);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
-header h1{font-size:20px;margin:0;font-weight:800}
-header button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
-main{max-width:520px;margin:0 auto;padding:18px}
-.now{background:var(--ink);color:#fff;border-radius:18px;padding:22px;text-align:center}
-.now small{opacity:.75;font-size:15px}
-.now .num{font-size:88px;font-weight:800;line-height:1.1;color:var(--amber)}
-.stats{display:flex;gap:12px;margin:14px 0}
-.stats div{flex:1;background:var(--card);border-radius:14px;padding:12px;text-align:center}
-.stats b{display:block;font-size:28px}
-.stats span{color:var(--mute);font-size:14px}
-.ticket{background:var(--card);border-radius:18px;padding:22px;text-align:center;border:2px dashed var(--teal);margin-top:6px}
-.ticket .num{font-size:64px;font-weight:800;color:var(--teal);line-height:1.1}
-.ticket.turn{border-color:var(--amber);background:#fff8dc;border-style:solid}
-button.main{width:100%;background:var(--teal);color:#fff;border:0;border-radius:14px;padding:16px;font:inherit;font-size:20px;font-weight:600;cursor:pointer;margin-top:6px}
-button.main:disabled{opacity:.5}
-button.sec{background:#fff;color:var(--red);border:1px solid var(--red);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer;margin-top:10px}
-button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-input{width:100%;padding:12px;border:1px solid #b8c4cc;border-radius:10px;font:inherit;margin:6px 0;direction:ltr;text-align:left}
-.panel{background:var(--card);border-radius:16px;padding:18px;margin-top:14px}
-.row{display:flex;gap:10px}.row button{flex:1}
-.list{margin:12px 0 0;padding:0;list-style:none}
-.list li{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid #e3e9ec}
-.list li button{background:none;border:0;color:var(--red);cursor:pointer;font:inherit}
-.msg{color:var(--red);min-height:22px;font-size:15px}
-.hide{display:none}
+body{margin:0;display:flex;min-height:100vh;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.sb{width:84px;background:linear-gradient(180deg,var(--p),#4c2fd1);color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px}
+.logo{font-size:26px;margin-bottom:10px}
+.sb button{width:100%;background:transparent;border:0;color:#fff;opacity:.75;padding:10px 4px;border-radius:12px;font:inherit;font-size:11px;cursor:pointer}
+.sb button i{display:block;font-style:normal;font-size:20px}
+.sb button.on{background:rgba(255,255,255,.2);opacity:1}
+.app{flex:1;min-width:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(109,74,255,.06)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px;padding:14px 18px}
+.top h1{margin:0;font-size:20px;color:var(--p)}
+main{padding:0 16px 40px}
+main>section>*{margin-bottom:16px}
+h2{margin:0 0 12px;font-size:17px}
+label{display:block;font-size:14px;color:var(--mu);margin:8px 0 4px}
+select,input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:100%}
+.btn{flex:1;min-width:90px;font:inherit;font-weight:700;padding:10px 14px;border-radius:10px;border:1px solid var(--p);background:var(--p);color:#fff;cursor:pointer}
+.btn.or{background:var(--or);border-color:var(--or)}
+.btn.gr{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.sec{flex:none;min-width:0;background:transparent;color:var(--p);border-color:var(--a)}
+.btn.gh{flex:none;background:transparent;color:var(--mu);border-color:var(--bd)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.msg{min-height:22px;margin-top:10px;font-size:14px;font-weight:600}
+.msg.ok{color:var(--ok)}.msg.er{color:var(--er)}
+.mu{color:var(--mu);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.sc{border-radius:14px;padding:14px;border:1px solid var(--bd)}
+.sc small{font-size:13px;color:var(--mu);font-weight:600}
+.sc b{display:block;font-size:30px;line-height:1.2}
+.sc span{font-size:12px;color:var(--mu)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
+.big{text-align:center;padding:12px;border-radius:14px;background:var(--t1);margin-top:12px}
+.big b{display:block;font-size:56px;line-height:1.1;color:var(--p)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border:0}
+.tag{font-size:12px;padding:2px 10px;border-radius:99px;font-weight:700;background:var(--a);color:#1f1a33}
+.tag.g{background:#bdeed3;color:#0d5a34}.tag.n{background:var(--bd);color:var(--mu)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tab{border:0;border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;background:var(--bg);color:var(--mu);cursor:pointer}
+.tab.on{background:var(--p);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tk{text-align:center;border:2px dashed var(--a);border-radius:16px;padding:18px}
+.tk>b{display:block;font-size:48px;color:var(--p);letter-spacing:2px;line-height:1.2}
+#qr{display:inline-block;background:#fff;padding:10px;border-radius:10px;margin:10px 0 4px;min-height:20px}
+.ctrgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.col{border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--bd)}
+.ch{background:var(--p);color:#fff;text-align:center;padding:14px 6px;font-size:22px;font-weight:700}
+.ch b{display:block;font-size:44px;line-height:1.1;color:#d9ccff}
+.cb{text-align:center;padding:16px 6px;background:var(--t1)}
+.cb b{display:block;font-size:34px;color:var(--p)}
+.cb span{font-size:14px;color:var(--mu)}
+.flash{animation:fl 1.2s ease-in-out 3}
+@keyframes fl{50%{background:var(--a)}}
+.ns{background:var(--or);color:#fff;text-align:center;padding:16px 6px;font-weight:800;letter-spacing:1px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.bar div{min-width:130px;text-align:center;color:#fff;border-radius:10px;padding:10px 16px}
+.bar b{display:block;font-size:26px}
+.hide{display:none!important}#dbody>*{margin-bottom:16px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.btn.wide{flex-basis:100%}
+@media(max-width:720px){body{flex-direction:column}.sb{width:auto;flex-direction:row;justify-content:center;padding:8px}.sb button{width:auto;flex:1}.logo{display:none}}
 </style>
 </head>
 <body>
-<header><h1>الطابور الذكي</h1><button id="toggle">دخول الموظف</button></header>
+<div class="sb">
+<div class="logo">◆</div>
+<button data-v="visitor" class="on"><i>🎫</i>Visitor</button>
+<button data-v="dash"><i>📊</i>Dashboard</button>
+<button data-v="display"><i>📺</i>Display</button>
+</div>
+<div class="app">
+<div class="top card"><div><h1 id="ttl"></h1><span class="mu" id="dt"></span></div><div class="tools"><button class="btn sec" id="thm" title="Switch dark / light mode">🌙 Dark mode</button><button class="btn sec" id="snd" title="Turn call sound on or off">🔇 Sound off</button></div></div>
 <main>
-  <section id="customer">
-    <div class="now"><small>الدور الحالي</small><div class="num" id="serving">-</div></div>
-    <div class="stats">
-      <div><b id="waiting">0</b><span>منتظرين</span></div>
-      <div><b id="ahead">-</b><span>قبلك</span></div>
-    </div>
-    <div id="mine" class="ticket hide">
-      <div>تذكرتك</div><div class="num" id="myNum"></div><div id="myMsg"></div>
-      <button class="sec" id="leave">إلغاء تذكرتي</button>
-    </div>
-    <button class="main" id="take">احجز تذكرة</button>
-    <div class="msg" id="err"></div>
-  </section>
 
-  <section id="staff" class="hide">
-    <div id="loginBox" class="panel">
-      <b>دخول الموظف</b>
-      <input id="email" type="email" placeholder="الإيميل" autocomplete="username">
-      <input id="pass" type="password" placeholder="الباسورد" autocomplete="current-password">
-      <button class="main" id="login">دخول</button>
-      <div class="msg" id="loginErr"></div>
-    </div>
-    <div id="adminBox" class="hide">
-      <div class="now"><small>الدور الحالي</small><div class="num" id="aServing">-</div></div>
-      <div class="stats"><div><b id="aWaiting">0</b><span>منتظرين</span></div><div><b id="aDone">0</b><span>خلصوا</span></div></div>
-      <button class="main" id="next">نادِ على التالي</button>
-      <div class="panel"><b>قائمة الانتظار</b><ul class="list" id="queue"></ul></div>
-      <div class="row"><button class="sec" id="reset">بداية يوم جديد</button><button class="sec" id="logout">خروج</button></div>
-      <div class="msg" id="adminErr"></div>
-    </div>
-  </section>
+<section id="visitor">
+<div class="cols">
+<div class="card">
+<h2>Get a queue ticket</h2>
+<label for="vs">Service</label>
+<select id="vs"></select>
+<div class="btns"><button class="btn" id="get">Get Ticket</button></div>
+<div class="msg" id="vmsg" role="status"></div>
+</div>
+<div class="tk hide card" id="tk"><span class="mu">Your ticket</span><b id="tkid"></b><div id="tksv"></div><div id="qr"></div><div class="mu">Scan this code at the counter</div><div class="mu" id="tkahead"></div><div class="mu" id="tkinfo"></div></div>
+</div>
+</section>
+
+<section id="dash" class="hide">
+<div class="card" id="login" style="max-width:440px"><h2>Staff login</h2><label for="em">Email</label><input id="em" type="email" autocomplete="username" dir="ltr"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" dir="ltr"><div class="btns"><button class="btn" id="lgn">Log in</button></div><div class="msg" id="lmsg" role="status"></div></div>
+<div id="dbody" class="hide">
+<div class="stats" id="stats"></div>
+<div class="cols">
+<div class="card">
+<h2>Call panel</h2>
+<div class="two">
+<div><label for="ss">Service</label><select id="ss"></select></div>
+<div><label for="sc">Counter</label><select id="sc"></select></div>
+</div>
+<div class="big"><span class="mu">Current ticket at this counter</span><b id="cur">—</b><span class="mu" id="cursv"></span></div>
+<div class="btns"><button class="btn gr wide" id="next">✅ Complete &amp; Call Next</button><button class="btn" id="call">Call Next</button><button class="btn or" id="recall">Re-call</button><button class="btn gr" id="done">Complete</button></div>
+<div class="msg" id="smsg" role="status"></div>
+</div>
+<div class="card"><h2>Counters</h2><div id="ctrs"></div></div>
+<div class="card"><h2>Waiting area</h2><div class="tabs" id="tabs"></div><div id="waiting"></div></div>
+</div>
+<div class="btns"><button class="btn gh" id="reset">Reset demo data</button><button class="btn gh" id="lgo">Log out</button></div>
+</div>
+</section>
+
+<section id="display" class="hide">
+<div class="ctrgrid" id="cg"></div>
+<div class="bar" id="bar"></div>
+<div class="card"><h2>Next in line</h2><div id="nx"></div></div>
+</section>
+
 </main>
+</div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, collection, onSnapshot, runTransaction, writeBatch, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,doc,collection,onSnapshot,runTransaction,writeBatch,getDocs}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app=initializeApp({apiKey:"AIzaSyB3sQOcd7M-bytbKlv3bPua01BqJjTxJ8M",authDomain:"smart-queue-d9bf0.firebaseapp.com",projectId:"smart-queue-d9bf0",storageBucket:"smart-queue-d9bf0.firebasestorage.app",messagingSenderId:"943592363322",appId:"1:943592363322:web:94527c841befe8f1beac03"});
+const db=getFirestore(app),auth=getAuth(app);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+const SV={S:"Student Affairs",F:"Financial Affairs",R:"Registration"};
+const CT=["Counter 1","Counter 2","Counter 3"];
+const TT={visitor:"Get your queue ticket",dash:"Queue Management Dashboard",display:"Now Serving"};
+const MK="sqms_mine";
+const $=id=>document.getElementById(id);
+let st={t:[],c:0,last:null},view="visitor",tab="all",snd=false,ac=null,resetArm=false,heard=0,inited=false,user=null,buzzed=null;
+let mine=null;try{mine=localStorage.getItem(MK)}catch(e){}
+const pad=n=>String(n).padStart(3,"0");
+const by=s=>st.t.filter(t=>t.status===s);
+const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+"m "+String(s%60).padStart(2,"0")+"s"};
+const curT=c=>st.t.filter(t=>t.status==="Called"&&t.counter===c).sort((a,b)=>b.seq-a.seq)[0];
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function fill(sel,opts,ph){sel.textContent="";if(ph)sel.append(new Option(ph,""));opts.forEach(o=>sel.append(new Option(o[1],o[0])))}
+function msg(id,text,ok){const m=$(id);m.textContent=text;m.className="msg "+(ok?"ok":"er")}
+function row(a,b,extra){const r=el("div","row");const l=el("div");l.append(el("b",null,a),el("span","mu"," · "+b));r.append(l);if(extra)r.append(extra);return r}
 
-const app = initializeApp({
-  apiKey: "AIzaSyB3sQOcd7M-bytbKlv3bPua01BqJjTxJ8M",
-  authDomain: "smart-queue-d9bf0.firebaseapp.com",
-  projectId: "smart-queue-d9bf0",
-  storageBucket: "smart-queue-d9bf0.firebasestorage.app",
-  messagingSenderId: "943592363322",
-  appId: "1:943592363322:web:94527c841befe8f1beac03"
-});
-const db = getFirestore(app), auth = getAuth(app);
-const $ = id => document.getElementById(id);
-let tickets = [];
-let myNum = Number(localStorage.getItem('myTicket')) || null;
-let loggedIn = false;
+/* theme: dark / light */
+const TK="sqms_theme";
+function effTheme(){return document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}
+function setTheme(t,keep){document.documentElement.dataset.theme=t;$("thm").textContent=t==="dark"?"☀️ Light mode":"🌙 Dark mode";if(keep)try{localStorage.setItem(TK,t)}catch(e){}}
+let savedTheme=null;try{savedTheme=localStorage.getItem(TK)}catch(e){}
+setTheme(savedTheme==="dark"||savedTheme==="light"?savedTheme:effTheme(),false);
+$("thm").onclick=()=>setTheme(effTheme()==="dark"?"light":"dark",true);
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+fill($("vs"),Object.entries(SV),"Select a service…");
+fill($("ss"),Object.entries(SV));
+fill($("sc"),CT.map(c=>[c,c]));
 
-onSnapshot(collection(db, 'tickets'), snap => {
-  tickets = snap.docs.map(d => d.data()).sort((a,b) => a.number - b.number);
+document.querySelectorAll(".sb button").forEach(b=>b.onclick=()=>{
+  view=b.dataset.v;
+  document.querySelectorAll(".sb button").forEach(x=>x.classList.toggle("on",x===b));
+  ["visitor","dash","display"].forEach(v=>$(v).classList.toggle("hide",v!==view));
   render();
-}, e => { $('err').textContent = 'مشكلة في الاتصال بقاعدة البيانات'; console.error(e); });
+});
+
+/* sound: chime + spoken announcement */
+function chime(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();[880,660].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.3;o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.start(t);o.stop(t+.3)})}catch(e){}}
+function say(id,c){try{const p=id.split("-"),s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance("Ticket "+p[0]+" "+parseInt(p[1],10)+". Please go to "+c+".");u.lang="en-US";u.rate=.9;s.speak(u)}catch(e){}}
+function announce(){const L=st.last;if(!L){heard=0;return}if(L.n<=heard)return;heard=L.n;if(!snd)return;chime();setTimeout(()=>say(L.id,L.c),750)}
+$("snd").onclick=()=>{snd=!snd;$("snd").textContent=snd?"🔊 Sound on":"🔇 Sound off";if(snd)chime()};
+
+/* visitor */
+$("get").onclick=async()=>{
+  const k=$("vs").value;
+  if(!SV[k]){msg("vmsg","Please choose a valid service first.",false);return}
+  $("get").disabled=true;
+  try{
+    const cRef=doc(db,"counters",k);
+    const t=await runTransaction(db,async tx=>{
+      const c=await tx.get(cRef),n=(c.exists()?c.data().last:0)+1,id=k+"-"+pad(n);
+      const t={id,k,num:n,cts:Date.now(),status:"Waiting",counter:""};
+      tx.set(cRef,{last:n});tx.set(doc(db,"tickets",id),t);return t;
+    });
+    mine=t.id;try{localStorage.setItem(MK,mine)}catch(e){}
+    msg("vmsg","Ticket created. Keep this screen or scan the code later.",true);render();
+  }catch(e){console.error(e);msg("vmsg","Could not create the ticket. Check your connection and try again.",false)}
+  $("get").disabled=false;
+};
+function showQR(txt){const b=$("qr");if(b.dataset.id===txt)return;b.dataset.id=txt;b.textContent="";if(typeof QRCode!=="undefined"){try{new QRCode(b,{text:txt,width:180,height:180,colorDark:"#1f1a33",colorLight:"#ffffff"})}catch(e){}}}
+
+/* staff login */
+$("lgn").onclick=async()=>{
+  try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value);msg("lmsg","",true)}
+  catch(e){msg("lmsg","Wrong email or password.",false)}
+};
+$("lgo").onclick=()=>signOut(auth);
+
+/* staff actions */
+const nextN=()=>(st.last?st.last.n:0)+1;
+function callNext(b,c,k){
+  const t=st.t.filter(x=>x.k===k&&x.status==="Waiting").sort((x,y)=>x.cts-y.cts)[0];
+  if(!t)return null;
+  b.update(doc(db,"tickets",t.id),{status:"Called",counter:c,seq:st.c+1,ats:Date.now()});
+  b.set(doc(db,"state","main"),{seq:st.c+1,last:{id:t.id,c,n:nextN()}});
+  return t;
+}
+async function run(fn,fail){try{await fn()}catch(e){console.error(e);msg("smsg",fail||"Something went wrong. Try again.",false)}}
+$("call").onclick=()=>run(async()=>{
+  const k=$("ss").value,c=$("sc").value,b=writeBatch(db),t=callNext(b,c,k);
+  if(!t){msg("smsg","No waiting tickets for "+SV[k]+".",false);return}
+  await b.commit();msg("smsg","Called "+t.id+" to "+c+".",true);
+});
+$("next").onclick=()=>run(async()=>{
+  const k=$("ss").value,c=$("sc").value,cur=curT(c),b=writeBatch(db);
+  if(cur)b.update(doc(db,"tickets",cur.id),{status:"Completed",dts:Date.now()});
+  const t=callNext(b,c,k);
+  if(!cur&&!t){msg("smsg","No current ticket and no waiting tickets for "+SV[k]+".",false);return}
+  await b.commit();msg("smsg",(cur?cur.id+" completed. ":"")+(t?"Now calling "+t.id+" to "+c+".":"No more waiting tickets for "+SV[k]+"."),true);
+});
+$("recall").onclick=()=>run(async()=>{
+  const c=$("sc").value,t=curT(c);
+  if(!t){msg("smsg","No called ticket at "+c+".",false);return}
+  const b=writeBatch(db);
+  b.update(doc(db,"tickets",t.id),{rc:(t.rc||0)+1});
+  b.set(doc(db,"state","main"),{seq:st.c,last:{id:t.id,c,n:nextN()}});
+  await b.commit();msg("smsg","Re-called "+t.id+".",true);
+});
+$("done").onclick=()=>run(async()=>{
+  const c=$("sc").value,t=curT(c);
+  if(!t){msg("smsg","No called ticket at "+c+".",false);return}
+  const b=writeBatch(db);b.update(doc(db,"tickets",t.id),{status:"Completed",dts:Date.now()});
+  await b.commit();msg("smsg",t.id+" marked completed.",true);
+});
+$("reset").onclick=()=>{
+  if(!resetArm){resetArm=true;$("reset").textContent="Click again to confirm reset";return}
+  resetArm=false;$("reset").textContent="Reset demo data";
+  run(async()=>{
+    const snap=await getDocs(collection(db,"tickets")),b=writeBatch(db);
+    snap.forEach(d=>b.delete(d.ref));
+    Object.keys(SV).forEach(k=>b.set(doc(db,"counters",k),{last:0}));
+    b.set(doc(db,"state","main"),{seq:0,last:null});
+    await b.commit();
+    mine=null;try{localStorage.removeItem(MK)}catch(e){}
+    msg("smsg","Demo data cleared.",true);
+  },"Could not reset. Try again.");
+};
+$("sc").onchange=render;$("ss").onchange=render;
 
 function render(){
-  const waiting = tickets.filter(t => t.status === 'waiting');
-  const serving = tickets.filter(t => t.status === 'serving').pop();
-  const done = tickets.filter(t => t.status === 'done').length;
-  const sv = serving ? serving.number : '-';
-  $('serving').textContent = sv; $('aServing').textContent = sv;
-  $('waiting').textContent = waiting.length; $('aWaiting').textContent = waiting.length; $('aDone').textContent = done;
+  $("login").classList.toggle("hide",!!user);$("dbody").classList.toggle("hide",!user);
+  $("ttl").textContent=TT[view];
+  $("dt").textContent=new Date().toLocaleString([],{weekday:"long",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit"});
+  const w=by("Waiting"),cl=by("Called"),dn=by("Completed"),now=Date.now();
 
-  const mine = myNum && tickets.find(t => t.number === myNum);
-  if (myNum && !mine && tickets.length >= 0 && myNum) { /* التذكرة اتمسحت */ }
-  $('take').classList.toggle('hide', !!(mine && ['waiting','serving'].includes(mine.status)));
-  const box = $('mine');
-  if (mine && ['waiting','serving','done'].includes(mine.status)) {
-    box.classList.remove('hide'); $('myNum').textContent = mine.number;
-    const ahead = waiting.filter(t => t.number < mine.number).length;
-    $('ahead').textContent = mine.status === 'waiting' ? ahead : '-';
-    box.classList.toggle('turn', mine.status === 'serving');
-    $('myMsg').textContent = mine.status === 'serving' ? 'دورك دلوقتي، اتفضل!' : mine.status === 'done' ? 'خلصت خدمتك، شكراً' : (ahead === 0 ? 'إنت الجاي بعد الدور الحالي' : 'قبلك ' + ahead + ' في الانتظار');
-    $('leave').classList.toggle('hide', mine.status !== 'waiting');
-    if (mine.status === 'serving' && navigator.vibrate) navigator.vibrate([300,150,300]);
-  } else {
-    box.classList.add('hide'); $('ahead').textContent = '-';
-    if (myNum && mine === undefined) { localStorage.removeItem('myTicket'); myNum = null; }
+  const m=st.t.find(t=>t.id===mine);
+  $("tk").classList.toggle("hide",!m);
+  if(m){
+    $("tkid").textContent=m.id;$("tksv").textContent=SV[m.k];
+    const ah=m.status==="Waiting"?w.filter(t=>t.k===m.k&&t.cts<m.cts).length:0;
+    const waited=(m.ats||now)-m.cts,estMin=ah*3;
+    let qt;
+    if(m.status==="Waiting"){
+      $("tkinfo").textContent="Queue number: "+(ah+1)+" · Waiting: "+fmt(waited)+" · Est. wait: ~"+estMin+" min";
+      qt=m.id+"\n"+SV[m.k]+"\nQueue no: "+(ah+1)+"\nAhead: "+ah+"\nWaited: "+Math.floor(waited/60000)+" min\nEst. wait: ~"+estMin+" min";
+    }else{
+      $("tkinfo").textContent="Total waiting time: "+fmt(waited);
+      qt=m.id+"\n"+SV[m.k]+"\nStatus: "+m.status+"\nWaited: "+Math.floor(waited/60000)+" min";
+    }
+    showQR(qt);
+    if(m.status==="Called"&&buzzed!==m.id){buzzed=m.id;try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+    $("tkahead").textContent=m.status==="Waiting"?"People ahead of you: "+w.filter(t=>t.k===m.k&&t.cts<m.cts).length:m.status==="Called"?"Your turn! Go to "+m.counter:"Completed. Thank you!";
   }
-  const q = $('queue'); q.innerHTML = '';
-  waiting.forEach(t => {
-    const li = document.createElement('li');
-    li.innerHTML = '<span>تذكرة رقم ' + t.number + '</span>';
-    const b = document.createElement('button'); b.textContent = 'إلغاء';
-    b.onclick = () => run(() => cancelTicket(t.number), 'adminErr');
-    li.appendChild(b); q.appendChild(li);
+
+  const aw=st.t.filter(t=>t.ats);
+  const avg=aw.length?fmt(aw.reduce((s,t)=>s+t.ats-t.cts,0)/aw.length):"—";
+  const sd=$("stats");sd.textContent="";
+  [["Total Visitors",w.length,"Waiting for service","--t1"],["Now Serving",cl.length,"Currently called","--t2"],["Completed",dn.length,"Served today","--t3"],["Avg. Wait Time",avg,"Current average","--t4"]].forEach(([l,n,f,c])=>{const d=el("div","sc");d.style.background="var("+c+")";d.append(el("small",null,l),el("b",null,n),el("span",null,f));sd.append(d)});
+
+  const c=$("sc").value,cur=curT(c);
+  $("cur").textContent=cur?cur.id:"—";
+  $("cursv").textContent=cur?SV[cur.k]+(cur.rc?" · re-called ×"+cur.rc:""):"No ticket at this counter";
+  $("recall").disabled=$("done").disabled=!cur;
+
+  const cs=$("ctrs");cs.textContent="";
+  CT.forEach(n=>{const t=curT(n);cs.append(row(n,t?"Serving "+t.id:"Idle",el("span","tag"+(t?" g":" n"),t?"Active":"Idle")))});
+
+  const tb=$("tabs");tb.textContent="";
+  [["all","All",w.length]].concat(Object.keys(SV).map(k=>[k,SV[k],w.filter(t=>t.k===k).length])).forEach(([k,l,n])=>{const b=el("button","tab"+(tab===k?" on":""),l+" ("+n+")");b.onclick=()=>{tab=k;render()};tb.append(b)});
+  const wa=$("waiting");wa.textContent="";
+  const ws=w.filter(t=>tab==="all"||t.k===tab);
+  if(!ws.length)wa.append(el("div","mu","Queue is empty."));
+  ws.forEach(t=>wa.append(row(t.id,SV[t.k],el("span","mu","⏱ "+fmt(now-t.cts)))));
+
+  const cg=$("cg");cg.textContent="";
+  CT.forEach(n=>{
+    const col=el("div","col"),h=el("div","ch");h.append(el("span",null,"Counter"),el("b",null,n.slice(-1)));col.append(h);
+    const t=curT(n);
+    if(t){const b=el("div","cb"+(st.last&&st.last.id===t.id?" flash":""));b.append(el("b",null,t.id),el("span",null,SV[t.k]));col.append(b)}
+    else col.append(el("div","ns","NO SERVICE"));
+    cg.append(col);
   });
-  if (!waiting.length) q.innerHTML = '<li><span style="color:var(--mute)">مفيش حد منتظر</span></li>';
+  const bar=$("bar");bar.textContent="";
+  [["Total Tickets",st.t.length,"var(--p)"],["Waiting",w.length,"var(--or)"],["Completed",dn.length,"#168a52"]].forEach(([l,n,bg])=>{const d=el("div");d.style.background=bg;d.append(el("b",null,n),el("span",null,l));bar.append(d)});
+  const nx=$("nx");nx.textContent="";
+  if(!w.length)nx.append(el("div","mu","No waiting tickets."));
+  w.slice(0,10).forEach(t=>{const g=el("span","tag",t.id);g.style.margin="0 6px 6px 0";g.style.display="inline-block";nx.append(g)});
+
+  announce();
 }
-
-async function run(fn, errId){
-  try { $(errId).textContent = ''; await fn(); }
-  catch(e){ console.error(e); $(errId).textContent = 'حصلت مشكلة، جرّب تاني'; }
-}
-
-$('take').onclick = async () => {
-  $('take').disabled = true;
-  await run(async () => {
-    const cRef = doc(db, 'meta', 'counter');
-    const n = await runTransaction(db, async tx => {
-      const c = await tx.get(cRef);
-      const next = c.exists() ? c.data().last + 1 : 1;
-      tx.set(cRef, { last: next });
-      tx.set(doc(db, 'tickets', String(next)), { number: next, status: 'waiting', createdAt: serverTimestamp() });
-      return next;
-    });
-    myNum = n; localStorage.setItem('myTicket', n);
-  }, 'err');
-  $('take').disabled = false;
-};
-
-$('leave').onclick = () => run(async () => {
-  // العميل مش بيقدر يعدّل، فنشيل التذكرة من جهازه ونخلّي الموظف يتخطاها
-  localStorage.removeItem('myTicket'); myNum = null; render();
-}, 'err');
-
-async function cancelTicket(n){
-  const b = writeBatch(db);
-  b.delete(doc(db, 'tickets', String(n)));
-  await b.commit();
-}
-
-$('toggle').onclick = () => {
-  const showStaff = $('staff').classList.contains('hide');
-  $('staff').classList.toggle('hide', !showStaff);
-  $('customer').classList.toggle('hide', showStaff);
-  $('toggle').textContent = showStaff ? 'رجوع للعملاء' : 'دخول الموظف';
-};
-
-$('login').onclick = async () => {
-  $('loginErr').textContent = '';
-  try { await signInWithEmailAndPassword(auth, $('email').value.trim(), $('pass').value); }
-  catch(e){ $('loginErr').textContent = 'الإيميل أو الباسورد غلط'; }
-};
-$('logout').onclick = () => signOut(auth);
-onAuthStateChanged(auth, u => {
-  loggedIn = !!u;
-  $('loginBox').classList.toggle('hide', loggedIn);
-  $('adminBox').classList.toggle('hide', !loggedIn);
-});
-
-$('next').onclick = () => run(async () => {
-  const waiting = tickets.filter(t => t.status === 'waiting');
-  const b = writeBatch(db);
-  tickets.filter(t => t.status === 'serving').forEach(t => b.update(doc(db, 'tickets', String(t.number)), { status: 'done' }));
-  if (waiting.length) b.update(doc(db, 'tickets', String(waiting[0].number)), { status: 'serving' });
-  await b.commit();
-}, 'adminErr');
-
-$('reset').onclick = () => {
-  if (!confirm('مسح كل التذاكر وبداية يوم جديد؟')) return;
-  run(async () => {
-    const snap = await getDocs(collection(db, 'tickets'));
-    const b = writeBatch(db);
-    snap.forEach(d => b.delete(d.ref));
-    b.set(doc(db, 'meta', 'counter'), { last: 0 });
-    await b.commit();
-    localStorage.removeItem('myTicket'); myNum = null;
-  }, 'adminErr');
-};
+onSnapshot(collection(db,"tickets"),s=>{st.t=s.docs.map(d=>d.data()).sort((x,y)=>x.cts-y.cts);render()},e=>{console.error(e);msg("vmsg","Cannot reach the database.",false)});
+onSnapshot(doc(db,"state","main"),s=>{const d=s.exists()?s.data():{};st.c=d.seq||0;st.last=d.last||null;if(!inited){inited=true;heard=st.last?st.last.n:0}render()});
+onAuthStateChanged(auth,u=>{user=u;render()});
+render();
+setInterval(render,20000);
 </script>
 </body>
 </html>
