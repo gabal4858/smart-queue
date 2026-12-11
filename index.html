@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الطابور الذكي</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12263a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#12263a;--bg:#e9f0ee;--card:#fff;--teal:#0e7c86;--amber:#f2b705;--red:#b3261e;--mute:#5d6d7a}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+header{background:var(--ink);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:20px;margin:0;font-weight:800}
+header button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+main{max-width:520px;margin:0 auto;padding:18px}
+.now{background:var(--ink);color:#fff;border-radius:18px;padding:22px;text-align:center}
+.now small{opacity:.75;font-size:15px}
+.now .num{font-size:88px;font-weight:800;line-height:1.1;color:var(--amber)}
+.stats{display:flex;gap:12px;margin:14px 0}
+.stats div{flex:1;background:var(--card);border-radius:14px;padding:12px;text-align:center}
+.stats b{display:block;font-size:28px}
+.stats span{color:var(--mute);font-size:14px}
+.ticket{background:var(--card);border-radius:18px;padding:22px;text-align:center;border:2px dashed var(--teal);margin-top:6px}
+.ticket .num{font-size:64px;font-weight:800;color:var(--teal);line-height:1.1}
+.ticket.turn{border-color:var(--amber);background:#fff8dc;border-style:solid}
+button.main{width:100%;background:var(--teal);color:#fff;border:0;border-radius:14px;padding:16px;font:inherit;font-size:20px;font-weight:600;cursor:pointer;margin-top:6px}
+button.main:disabled{opacity:.5}
+button.sec{background:#fff;color:var(--red);border:1px solid var(--red);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer;margin-top:10px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+input{width:100%;padding:12px;border:1px solid #b8c4cc;border-radius:10px;font:inherit;margin:6px 0;direction:ltr;text-align:left}
+.panel{background:var(--card);border-radius:16px;padding:18px;margin-top:14px}
+.row{display:flex;gap:10px}.row button{flex:1}
+.list{margin:12px 0 0;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid #e3e9ec}
+.list li button{background:none;border:0;color:var(--red);cursor:pointer;font:inherit}
+.msg{color:var(--red);min-height:22px;font-size:15px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><h1>الطابور الذكي</h1><button id="toggle">دخول الموظف</button></header>
+<main>
+  <section id="customer">
+    <div class="now"><small>الدور الحالي</small><div class="num" id="serving">-</div></div>
+    <div class="stats">
+      <div><b id="waiting">0</b><span>منتظرين</span></div>
+      <div><b id="ahead">-</b><span>قبلك</span></div>
+    </div>
+    <div id="mine" class="ticket hide">
+      <div>تذكرتك</div><div class="num" id="myNum"></div><div id="myMsg"></div>
+      <button class="sec" id="leave">إلغاء تذكرتي</button>
+    </div>
+    <button class="main" id="take">احجز تذكرة</button>
+    <div class="msg" id="err"></div>
+  </section>
+
+  <section id="staff" class="hide">
+    <div id="loginBox" class="panel">
+      <b>دخول الموظف</b>
+      <input id="email" type="email" placeholder="الإيميل" autocomplete="username">
+      <input id="pass" type="password" placeholder="الباسورد" autocomplete="current-password">
+      <button class="main" id="login">دخول</button>
+      <div class="msg" id="loginErr"></div>
+    </div>
+    <div id="adminBox" class="hide">
+      <div class="now"><small>الدور الحالي</small><div class="num" id="aServing">-</div></div>
+      <div class="stats"><div><b id="aWaiting">0</b><span>منتظرين</span></div><div><b id="aDone">0</b><span>خلصوا</span></div></div>
+      <button class="main" id="next">نادِ على التالي</button>
+      <div class="panel"><b>قائمة الانتظار</b><ul class="list" id="queue"></ul></div>
+      <div class="row"><button class="sec" id="reset">بداية يوم جديد</button><button class="sec" id="logout">خروج</button></div>
+      <div class="msg" id="adminErr"></div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, collection, onSnapshot, runTransaction, writeBatch, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyB3sQOcd7M-bytbKlv3bPua01BqJjTxJ8M",
+  authDomain: "smart-queue-d9bf0.firebaseapp.com",
+  projectId: "smart-queue-d9bf0",
+  storageBucket: "smart-queue-d9bf0.firebasestorage.app",
+  messagingSenderId: "943592363322",
+  appId: "1:943592363322:web:94527c841befe8f1beac03"
+});
+const db = getFirestore(app), auth = getAuth(app);
+const $ = id => document.getElementById(id);
+let tickets = [];
+let myNum = Number(localStorage.getItem('myTicket')) || null;
+let loggedIn = false;
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+onSnapshot(collection(db, 'tickets'), snap => {
+  tickets = snap.docs.map(d => d.data()).sort((a,b) => a.number - b.number);
+  render();
+}, e => { $('err').textContent = 'مشكلة في الاتصال بقاعدة البيانات'; console.error(e); });
+
+function render(){
+  const waiting = tickets.filter(t => t.status === 'waiting');
+  const serving = tickets.filter(t => t.status === 'serving').pop();
+  const done = tickets.filter(t => t.status === 'done').length;
+  const sv = serving ? serving.number : '-';
+  $('serving').textContent = sv; $('aServing').textContent = sv;
+  $('waiting').textContent = waiting.length; $('aWaiting').textContent = waiting.length; $('aDone').textContent = done;
+
+  const mine = myNum && tickets.find(t => t.number === myNum);
+  if (myNum && !mine && tickets.length >= 0 && myNum) { /* التذكرة اتمسحت */ }
+  $('take').classList.toggle('hide', !!(mine && ['waiting','serving'].includes(mine.status)));
+  const box = $('mine');
+  if (mine && ['waiting','serving','done'].includes(mine.status)) {
+    box.classList.remove('hide'); $('myNum').textContent = mine.number;
+    const ahead = waiting.filter(t => t.number < mine.number).length;
+    $('ahead').textContent = mine.status === 'waiting' ? ahead : '-';
+    box.classList.toggle('turn', mine.status === 'serving');
+    $('myMsg').textContent = mine.status === 'serving' ? 'دورك دلوقتي، اتفضل!' : mine.status === 'done' ? 'خلصت خدمتك، شكراً' : (ahead === 0 ? 'إنت الجاي بعد الدور الحالي' : 'قبلك ' + ahead + ' في الانتظار');
+    $('leave').classList.toggle('hide', mine.status !== 'waiting');
+    if (mine.status === 'serving' && navigator.vibrate) navigator.vibrate([300,150,300]);
+  } else {
+    box.classList.add('hide'); $('ahead').textContent = '-';
+    if (myNum && mine === undefined) { localStorage.removeItem('myTicket'); myNum = null; }
+  }
+  const q = $('queue'); q.innerHTML = '';
+  waiting.forEach(t => {
+    const li = document.createElement('li');
+    li.innerHTML = '<span>تذكرة رقم ' + t.number + '</span>';
+    const b = document.createElement('button'); b.textContent = 'إلغاء';
+    b.onclick = () => run(() => cancelTicket(t.number), 'adminErr');
+    li.appendChild(b); q.appendChild(li);
+  });
+  if (!waiting.length) q.innerHTML = '<li><span style="color:var(--mute)">مفيش حد منتظر</span></li>';
+}
+
+async function run(fn, errId){
+  try { $(errId).textContent = ''; await fn(); }
+  catch(e){ console.error(e); $(errId).textContent = 'حصلت مشكلة، جرّب تاني'; }
+}
+
+$('take').onclick = async () => {
+  $('take').disabled = true;
+  await run(async () => {
+    const cRef = doc(db, 'meta', 'counter');
+    const n = await runTransaction(db, async tx => {
+      const c = await tx.get(cRef);
+      const next = c.exists() ? c.data().last + 1 : 1;
+      tx.set(cRef, { last: next });
+      tx.set(doc(db, 'tickets', String(next)), { number: next, status: 'waiting', createdAt: serverTimestamp() });
+      return next;
+    });
+    myNum = n; localStorage.setItem('myTicket', n);
+  }, 'err');
+  $('take').disabled = false;
+};
+
+$('leave').onclick = () => run(async () => {
+  // العميل مش بيقدر يعدّل، فنشيل التذكرة من جهازه ونخلّي الموظف يتخطاها
+  localStorage.removeItem('myTicket'); myNum = null; render();
+}, 'err');
+
+async function cancelTicket(n){
+  const b = writeBatch(db);
+  b.delete(doc(db, 'tickets', String(n)));
+  await b.commit();
+}
+
+$('toggle').onclick = () => {
+  const showStaff = $('staff').classList.contains('hide');
+  $('staff').classList.toggle('hide', !showStaff);
+  $('customer').classList.toggle('hide', showStaff);
+  $('toggle').textContent = showStaff ? 'رجوع للعملاء' : 'دخول الموظف';
+};
+
+$('login').onclick = async () => {
+  $('loginErr').textContent = '';
+  try { await signInWithEmailAndPassword(auth, $('email').value.trim(), $('pass').value); }
+  catch(e){ $('loginErr').textContent = 'الإيميل أو الباسورد غلط'; }
+};
+$('logout').onclick = () => signOut(auth);
+onAuthStateChanged(auth, u => {
+  loggedIn = !!u;
+  $('loginBox').classList.toggle('hide', loggedIn);
+  $('adminBox').classList.toggle('hide', !loggedIn);
+});
+
+$('next').onclick = () => run(async () => {
+  const waiting = tickets.filter(t => t.status === 'waiting');
+  const b = writeBatch(db);
+  tickets.filter(t => t.status === 'serving').forEach(t => b.update(doc(db, 'tickets', String(t.number)), { status: 'done' }));
+  if (waiting.length) b.update(doc(db, 'tickets', String(waiting[0].number)), { status: 'serving' });
+  await b.commit();
+}, 'adminErr');
+
+$('reset').onclick = () => {
+  if (!confirm('مسح كل التذاكر وبداية يوم جديد؟')) return;
+  run(async () => {
+    const snap = await getDocs(collection(db, 'tickets'));
+    const b = writeBatch(db);
+    snap.forEach(d => b.delete(d.ref));
+    b.set(doc(db, 'meta', 'counter'), { last: 0 });
+    await b.commit();
+    localStorage.removeItem('myTicket'); myNum = null;
+  }, 'adminErr');
+};
+</script>
+</body>
+</html>

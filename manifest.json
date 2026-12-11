@@ -1,0 +1,12 @@
+{
+  "name": "الطابور الذكي",
+  "short_name": "Smart Queue",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12263a",
+  "theme_color": "#12263a",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
